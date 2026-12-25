@@ -1,0 +1,12 @@
+nautilus
+nautilus-python
+sushi
+evince
+imv
+mpv
+mpv-mpris
+yaru-icon-theme
+docker
+containerd
+docker-compose
+docker-buildx

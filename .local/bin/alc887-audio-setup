@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# Prepare the Realtek ALC887-VD for independent rear/front analog output.
+#
+# Runs once per session, before WirePlumber enumerates the card, because
+# "Independent HP" can only be toggled while the PCMs are closed.
+#
+# With ACP disabled (see ~/.config/wireplumber/wireplumber.conf.d/51-alc887-split.conf)
+# nothing else manages this card's hardware mixer, so the analog gains are
+# pinned to a fixed 0 dB reference and PipeWire does volume in software.
+
+set -u
+
+# Resolve the card index by codec name -- ALSA card numbering is not stable.
+card=""
+for c in /proc/asound/card*/codec#0; do
+    [ -r "$c" ] || continue
+    if grep -qi 'ALC887' "$c"; then
+        card="$(printf '%s' "$c" | sed -n 's#/proc/asound/card\([0-9]\+\)/.*#\1#p')"
+        break
+    fi
+done
+
+if [ -z "$card" ]; then
+    echo "alc887-audio-setup: ALC887 codec not found; nothing to do" >&2
+    exit 0
+fi
+
+echo "alc887-audio-setup: configuring card $card"
+
+# Give the front headphone jack its own DAC -> exposes PCM device 2.
+amixer -c "$card" -q set 'Independent HP' Enabled 2>/dev/null || \
+    echo "alc887-audio-setup: could not set 'Independent HP'" >&2
+
+# Fixed 0 dB reference for the analog output paths.
+amixer -c "$card" -q set 'Master'    100% unmute 2>/dev/null
+amixer -c "$card" -q set 'Front'     100% unmute 2>/dev/null   # rear line-out, pin 0x14
+amixer -c "$card" -q set 'Headphone' 100% unmute 2>/dev/null   # front HP,      pin 0x1b
+amixer -c "$card" -q set 'PCM'       100% 2>/dev/null
+
+# Capture path: keep the mic live, and keep the analog input-monitoring
+# loopbacks muted so the mic never bleeds into the speakers.
+amixer -c "$card" -q set 'Capture' 100% cap 2>/dev/null
+amixer -c "$card" -q set 'Line' 0% mute 2>/dev/null
+amixer -c "$card" -q set 'Mic'  0% mute 2>/dev/null
+
+exit 0

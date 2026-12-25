@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+# Local AI stack control.  Nothing runs when idle; bring it up/down on demand.
+#   llm up            start the model (+ Open WebUI if present)   -> loads ~9.7 GB VRAM
+#   llm down          stop everything                              -> frees all VRAM
+#   llm status        show what's running
+#   llm text | vision switch model mode (text=default, vision=reads images)
+#   llm web | chat    open the UIs in a browser
+#   llm logs | serve  (serve is used internally by the systemd unit)
+set -euo pipefail
+M="$HOME/.local/share/llm/models"
+MODE_FILE="$HOME/.config/llm/mode"
+SRV="$HOME/.local/opt/llama.cpp/bin/llama-server"
+TEXT_GGUF="$M/Qwen3.5-9B-heretic-v2.i1-Q6_K.gguf"
+VIS_GGUF="$M/Qwen3.5-9B-Uncensored-HauhauCS-Aggressive-Q6_K.gguf"
+VIS_MMPROJ="$M/mmproj-Qwen3.5-9B-Uncensored-HauhauCS-Aggressive-BF16.gguf"
+TEMPLATE="$M/qwen3.5.jinja"
+WEBUI_CTR=open-webui
+API=http://127.0.0.1:8080
+WEBUI=http://127.0.0.1:3000
+
+common=(--host 127.0.0.1 --port 8080 --chat-template-file "$TEMPLATE"
+  -ngl 99 -c 163840 -fa on -ctk q8_0 -ctv q8_0
+  -np 2 -kvu --no-cache-idle-slots --cache-ram 0 -ctxcp 4 -t 6 --jinja
+  --no-reasoning-preserve --chat-template-kwargs '{"enable_thinking":false}'
+  --temp 0.6 --top-p 0.95 --top-k 20 --min-p 0)
+
+serve() {
+  export GGML_CUDA_NO_PINNED=1
+  case "$(cat "$MODE_FILE" 2>/dev/null || echo text)" in
+    vision) exec "$SRV" "${common[@]}" -m "$VIS_GGUF" -a local-coder --mmproj "$VIS_MMPROJ" ;;
+    *)      exec "$SRV" "${common[@]}" -m "$TEXT_GGUF" -a local-coder ;;
+  esac
+}
+
+wait_ready() { for _ in $(seq 1 90); do curl -sf -m2 "$API/health" >/dev/null && return 0; sleep 1; done; return 1; }
+
+# Open WebUI control (best-effort; needs docker usable without sudo, i.e. you're in the 'docker' group)
+webui() {
+  command -v docker >/dev/null 2>&1 || { echo "open-webui: docker not found"; return; }
+  if ! docker info >/dev/null 2>&1; then
+    echo "open-webui: docker needs sudo/group — run:  sudo docker $1 $WEBUI_CTR"; return
+  fi
+  if ! docker inspect "$WEBUI_CTR" >/dev/null 2>&1; then echo "open-webui: not installed"; return; fi
+  docker "$1" "$WEBUI_CTR" >/dev/null 2>&1 && echo "open-webui: $1 ($WEBUI)" || echo "open-webui: $1 failed"
+}
+
+case "${1:-status}" in
+  serve) serve ;;
+  up)
+    systemctl --user start llm
+    echo -n "model: starting ($(cat "$MODE_FILE" 2>/dev/null || echo text) mode)... "
+    wait_ready && echo "ready ($API)" || { echo "FAILED — see: llm logs"; exit 1; }
+    webui start ;;
+  down)
+    webui stop
+    systemctl --user stop llm
+    echo "model: stopped — VRAM freed" ;;
+  text | vision)
+    mkdir -p "${MODE_FILE%/*}"; echo "$1" > "$MODE_FILE"
+    systemctl --user is-active llm >/dev/null 2>&1 || { echo "(model not running — starting it)"; }
+    systemctl --user restart llm
+    echo -n "mode: $1 — "; wait_ready && echo "ready" || echo "FAILED (llm logs)" ;;
+  web)  xdg-open "$WEBUI" >/dev/null 2>&1 & echo "opening $WEBUI" ;;
+  chat) xdg-open "$API"   >/dev/null 2>&1 & echo "opening $API (llama.cpp chat)" ;;
+  logs) journalctl --user -u llm -f ;;
+  status)
+    echo "model:   $(systemctl --user is-active llm 2>/dev/null || echo inactive)  (mode: $(cat "$MODE_FILE" 2>/dev/null || echo text))"
+    curl -sf -m2 "$API/health" >/dev/null 2>&1 && echo "server:  ready ($API)" || echo "server:  down"
+    if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
+      echo "webui:   $(docker inspect -f '{{.State.Status}}' "$WEBUI_CTR" 2>/dev/null || echo 'not installed') ($WEBUI)"
+    else echo "webui:   (docker needs sudo/group to query)"; fi
+    nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader | sed 's/^/vram:    /' ;;
+  *) echo "usage: llm up|down|status|text|vision|web|chat|logs" >&2; exit 1 ;;
+esac

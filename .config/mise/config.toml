@@ -1,0 +1,9 @@
+[tools]
+flutter = "stable"
+go = "latest"
+java = "latest"
+node = "26.14.0"
+"npm:@shopify/cli" = "latest"
+python = "latest"
+
+[settings.upgrade]

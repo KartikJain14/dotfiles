@@ -1,0 +1,2 @@
+mrlund.omacam https://github.com/mrlund/omacam.git 9beb6cba17c5cc53a42e7f4ffb5512a493b625cf
+io.github.rationalseer.multi-account-agent-manager https://github.com/RationalSeer/omarchy-multi-account-agent-manager c281b6d5191fe190802b9d3672693733d8c8ecd7

@@ -1,0 +1,14 @@
+[Unit]
+Description=Local coding LLM (llama.cpp server · Qwen3.5-9B Heretic-v2, uncensored, fully on GPU)
+
+[Service]
+# Fully GPU-resident; mmap + no pinned host buffers keeps non-reclaimable host RAM ~0.3 GB.
+# Mode (text|vision) is read from ~/.config/llm/mode by the launcher, so vision's
+# extra ~1 GB VRAM is only loaded while in vision mode. Switch with: llm text | llm vision
+ExecStart=%h/.local/bin/llm serve
+Restart=on-failure
+RestartSec=5
+Slice=llm.slice
+
+[Install]
+WantedBy=default.target

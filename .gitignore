@@ -1,0 +1,10 @@
+*.local
+!/.local/
+*.bak*
+*.log
+.env*
+**/hosts.yml
+**/credentials*
+**/secrets*
+**/node_modules/
+**/session*.json

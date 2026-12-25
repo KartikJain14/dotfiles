@@ -1,0 +1,14 @@
+[Unit]
+Description=Enable independent rear/front analog outputs on the Realtek ALC887-VD
+Documentation=man:amixer(1)
+ConditionPathExistsGlob=/dev/snd/controlC*
+# Must land before WirePlumber opens the PCMs.
+Before=wireplumber.service pipewire.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=no
+ExecStart=%h/.local/bin/alc887-audio-setup
+
+[Install]
+WantedBy=default.target wireplumber.service
