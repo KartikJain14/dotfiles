@@ -10,3 +10,7 @@ docker
 containerd
 docker-compose
 docker-buildx
+python-gobject
+xdg-desktop-portal
+xdg-desktop-portal-gtk
+xdg-desktop-portal-hyprland

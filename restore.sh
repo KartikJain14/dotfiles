@@ -16,7 +16,7 @@ git ls-files -z -- .config .local .bashrc .bash_profile .bash_logout .profile .z
     fi
     mkdir -p "$(dirname "$target")"
     tmp=$(mktemp "$(dirname "$target")/.dotfile.XXXXXXXX")
-    if [[ "$path" == *.desktop || "$path" == .config/gtk-3.0/bookmarks ]]; then
+    if [[ "$path" == *.desktop || "$path" == .local/share/dbus-1/services/*.service || "$path" == .config/gtk-3.0/bookmarks ]]; then
       sed "s|/home/jkartik/|$HOME/|g" "$path" >"$tmp"
     else
       cat "$path" >"$tmp"

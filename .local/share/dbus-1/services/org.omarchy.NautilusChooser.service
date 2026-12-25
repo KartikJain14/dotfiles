@@ -1,0 +1,3 @@
+[D-BUS Service]
+Name=org.omarchy.NautilusChooser
+Exec=/usr/bin/python3 /home/jkartik/.config/xdg-desktop-portal/nautilus-chooser.py

@@ -1,0 +1,3 @@
+[portal]
+DBusName=org.omarchy.NautilusChooser
+Interfaces=org.freedesktop.impl.portal.FileChooser;

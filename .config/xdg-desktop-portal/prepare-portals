@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+# Include every packaged backend, including ones installed after this setup.
+for descriptor in /usr/share/xdg-desktop-portal/portals/*.portal; do
+    ln -sf "$descriptor" "$XDG_DESKTOP_PORTAL_DIR/"
+done
+ln -sf "$(dirname "$0")/nautilus.portal" "$XDG_DESKTOP_PORTAL_DIR/"
+ln -sf "$(dirname "$0")/hyprland-portals.conf" "$XDG_DESKTOP_PORTAL_DIR/"
