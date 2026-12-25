@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+case "${1:-}" in
+  neon-grid|orbital|cedar|afterburn|midnight-garden) theme=$1 ;;
+  *) echo "Choose neon-grid, orbital, cedar, afterburn or midnight-garden" >&2; exit 2 ;;
+esac
+directory="$HOME/.config/omarchy/themes/$theme"
+read -r source loop < "$directory/wallpaper-source.txt"
+video="$directory/backgrounds/loops/$loop"
+[[ -s "$video" && -s "$directory/colors.toml" ]]
+OMARCHY_THEME_SKIP_BACKGROUND=1 omarchy theme set "$theme"
+omarchy theme bg set "$video"
+owe resume

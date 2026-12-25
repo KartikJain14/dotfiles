@@ -24,3 +24,14 @@ git ls-files -z -- .config .local .bashrc .bash_profile .bash_logout .profile .z
     chmod --reference="$path" "$tmp"
     mv -T "$tmp" "$target"
   done
+
+# Restore the stock media from the local Omarchy packages.
+for manifest in .config/omarchy/themes/*/backgrounds.txt; do
+  while read -r stock image; do
+    source="/usr/share/omarchy/themes/$stock/backgrounds/$image"
+    target="$HOME/$(dirname "$manifest")/backgrounds/$image"
+    if [[ ! -e "$target" ]]; then
+      install -D -m 644 "$source" "$target"
+    fi
+  done < "$manifest"
+done

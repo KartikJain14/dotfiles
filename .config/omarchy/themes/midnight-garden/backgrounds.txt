@@ -1,0 +1,3 @@
+catppuccin 1-totoro.webp
+catppuccin 2-waves.webp
+catppuccin loops/1-totoro.mp4

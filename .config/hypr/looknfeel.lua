@@ -53,3 +53,9 @@
 -- Find its class with: hyprctl clients
 -- o.transparent_window("my-app")
 -- o.transparent_window("my-app", "0.9 0.85") -- Custom active/inactive opacity.
+
+-- Leave more room for side-by-side editors at 1.6x scaling.
+hl.config({
+  general = { gaps_in = 4, gaps_out = 8, border_size = 2 },
+  decoration = { rounding = 6 },
+})

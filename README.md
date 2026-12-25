@@ -10,6 +10,25 @@ My Omarchy 4.6.3 setup uses Hyprland, Last Horizon, Foot, Brave, Neovim and Voxt
 | Super + Shift + W | Open Typora |
 | Super + Q | Close the window |
 
+## Personal desktop
+
+| Shortcut | Action |
+| --- | --- |
+| Super + E | Files |
+| Super + P | Projects |
+| Super + B | Browser |
+| Super + W | WhatsApp |
+| Super + Shift + H | GitHub |
+| Super + Shift + V | VS Code in the current directory |
+| Super + Shift + R | Lazygit in the current directory |
+| Super + Shift + Z | Codex in the current directory |
+| Super + Shift + L | Claude Code in the current directory |
+| Super + Shift + U | System monitor |
+| Super + Alt + T | My themes |
+| Super + Alt + W | Pause or resume the live wallpaper |
+
+The five palettes are Neon Grid, Orbital, Cedar, Afterburn and Midnight Garden. Use My themes to apply a palette and its live wallpaper together. The restore script copies the stills and videos from Omarchy's packaged backgrounds and loops.
+
 ## Restore
 
 Run these commands on an existing Omarchy installation from the repository root.

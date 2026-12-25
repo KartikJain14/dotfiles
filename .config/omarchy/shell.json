@@ -93,11 +93,12 @@
       "org.gnome.Nautilus",
       "omarchy-browser",
       "omarchy-terminal",
-      "omarchy-agent",
-      "omacalc",
-      "omawrite",
-      "cliamp",
-      "Game Vibes"
+      "omarchy-agent-codex",
+      "com.microsoft.VSCode",
+      "WhatsApp",
+      "GitHub",
+      "obsidian",
+      "spotify"
     ]
   },
   "idle": {

@@ -40,9 +40,32 @@ if o.dictation_installed and o.dictation_installed() then
 end
 
 -- Personal shortcuts recovered from the earlier Hyprland configuration.
-o.rebind("SUPER + SHIFT + F", "File manager", { launch = "nautilus --new-window" })
+o.rebind("SUPER + SHIFT + F", "File manager", { launch = "env -u GDK_BACKEND nautilus --new-window" })
 o.rebind("SUPER + ALT + SHIFT + F", "File manager (cwd)", {
-  launch = [[nautilus --new-window "$(omarchy-cmd-terminal-cwd)"]]
+  launch = [[env -u GDK_BACKEND nautilus --new-window "$(omarchy-cmd-terminal-cwd)"]]
 })
 o.rebind("SUPER + SHIFT + W", "Typora", { launch = "typora --enable-wayland-ime" })
 o.rebind("SUPER + C", "Screenshot of region", "omarchy-capture-screenshot region")
+
+-- Everyday apps and project folders
+o.bind("SUPER + E", "Files", { launch = "env -u GDK_BACKEND nautilus --new-window" })
+o.bind("SUPER + P", "Projects", { launch = [[env -u GDK_BACKEND nautilus --new-window "$HOME/Projects"]] })
+o.bind("SUPER + B", "Browser", { omarchy = "browser" })
+o.bind("SUPER + W", "WhatsApp", { webapp = "https://web.whatsapp.com/", focus = true })
+o.bind("SUPER + SHIFT + H", "GitHub", { webapp = "https://github.com/", focus = true })
+o.bind("SUPER + SHIFT + V", "VS Code (current directory)", {
+  launch = [[code --reuse-window "$(omarchy-cmd-terminal-cwd)"]]
+})
+
+-- In a terminal, carry its directory into the new session.
+o.bind("SUPER + SHIFT + R", "Lazygit (current directory)", "omarchy-launch-terminal lazygit")
+o.bind("SUPER + SHIFT + Z", "Codex (current directory)", "omarchy-launch-terminal omarchy-agent --inline --agent codex")
+o.bind("SUPER + SHIFT + L", "Claude Code (current directory)", "omarchy-launch-terminal omarchy-agent --inline --agent claude")
+o.bind("SUPER + SHIFT + U", "System monitor", { tui = "btop", focus = true })
+
+-- Pause or resume the live wallpaper without changing the theme.
+o.bind("SUPER + ALT + W", "Toggle wallpaper motion", [[
+  if owe status | jq -e '.manual_pause' >/dev/null; then owe resume; else owe pause; fi
+]])
+
+o.bind("SUPER + ALT + T", "My themes", { menu = "personal-themes" })
